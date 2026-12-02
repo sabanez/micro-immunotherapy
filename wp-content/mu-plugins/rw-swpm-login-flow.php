@@ -18,6 +18,17 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * ¿Hay sesión de socio? SWPM puede tener sesión sin usuario WordPress emparejado
+ * (miembros sin wp_users), por eso no basta is_user_logged_in().
+ */
+function rw_swpm_is_logged_in() {
+    if ( is_user_logged_in() ) {
+        return true;
+    }
+    return class_exists( 'SwpmMemberUtils' ) && SwpmMemberUtils::is_member_logged_in();
+}
+
 /** URL de la página con el login (logueado: ficha del socio) de SWPM. */
 function rw_swpm_login_page_url() {
     return home_url( '/professional-area/' );
@@ -125,6 +136,22 @@ add_filter( 'basel_get_header_links', function ( $links ) {
     if ( ! is_array( $links ) ) {
         return $links;
     }
+    // Socio con sesión SWPM pero sin usuario WP: Basel pinta "Login / Register"; lo cambiamos por Mi cuenta + Logout.
+    if ( rw_swpm_is_logged_in() && ! is_user_logged_in() ) {
+        $out = array();
+        foreach ( $links as $link ) {
+            $c = isset( $link['class'] ) ? $link['class'] : '';
+            $is_login = false !== strpos( $c, 'login-side-opener' )
+                || ( '' === $c && isset( $link['url'] ) && function_exists( 'wc_get_page_permalink' ) && trailingslashit( $link['url'] ) === trailingslashit( wc_get_page_permalink( 'myaccount' ) ) );
+            if ( $is_login ) {
+                $out[] = array( 'label' => esc_html__( 'My Account', 'basel' ), 'url' => rw_swpm_profile_url(), 'class' => 'my-account' );
+                $out[] = array( 'label' => esc_html__( 'Logout', 'basel' ), 'url' => rw_swpm_logout_url(), 'class' => 'logout' );
+            } else {
+                $out[] = $link;
+            }
+        }
+        $links = $out;
+    }
     foreach ( $links as &$link ) {
         $class = isset( $link['class'] ) ? $link['class'] : '';
 
@@ -163,7 +190,7 @@ add_action( 'template_redirect', function () {
     if ( 'GET' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '' ) ) {
         return; // No interferir con envíos de formularios.
     }
-    if ( is_user_logged_in() ) {
+    if ( rw_swpm_is_logged_in() ) {
         // Con sesión: la página base va a la ficha de SWPM; los endpoints (pedidos...) siguen.
         if ( ! is_wc_endpoint_url() ) {
             wp_safe_redirect( rw_swpm_profile_url() );
@@ -188,7 +215,7 @@ add_action( 'wp', function () {
 } );
 
 add_action( 'woocommerce_before_checkout_form', function () {
-    if ( is_user_logged_in() || ! function_exists( 'wc_get_checkout_url' ) ) {
+    if ( rw_swpm_is_logged_in() || ! function_exists( 'wc_get_checkout_url' ) ) {
         return;
     }
     printf(
@@ -216,7 +243,7 @@ function rw_swpm_is_profile_page() {
 
 add_filter( 'the_content', function ( $content ) {
     static $done = false;
-    if ( $done || ! is_user_logged_in() || ! in_the_loop() || ! is_main_query() || ! rw_swpm_is_profile_page() ) {
+    if ( $done || ! rw_swpm_is_logged_in() || ! in_the_loop() || ! is_main_query() || ! rw_swpm_is_profile_page() ) {
         return $content;
     }
     $done = true; // Solo una vez por petición (evita envolver extractos/widgets).
@@ -263,7 +290,7 @@ add_filter( 'the_content', function ( $content ) {
 
 // Estilos con los colores corporativos (azul #006ab4 / #0060a8 / #daecfd, naranja #f39910), solo en la ficha.
 add_action( 'wp_head', function () {
-    if ( ! is_user_logged_in() || ! rw_swpm_is_profile_page() ) {
+    if ( ! rw_swpm_is_logged_in() || ! rw_swpm_is_profile_page() ) {
         return;
     }
     ?>
@@ -343,7 +370,7 @@ if ( ( ! defined( 'RW_HEADER_LOGOUT_ICON' ) || RW_HEADER_LOGOUT_ICON ) && ! func
         </div>
         <?php
         // --- Añadido: icono de logout tras la cesta ---
-        if ( is_user_logged_in() ) {
+        if ( rw_swpm_is_logged_in() ) {
             printf(
                 '<div class="rw-header-logout"><a href="%1$s" title="%2$s" aria-label="%2$s"><i class="icon-logout" aria-hidden="true"></i></a></div>',
                 esc_url( rw_swpm_logout_url() ),
@@ -359,7 +386,7 @@ if ( ( ! defined( 'RW_HEADER_LOGOUT_ICON' ) || RW_HEADER_LOGOUT_ICON ) && ! func
         .right-column .shopping-cart{margin-top:20px}
         </style>
         <?php
-        if ( ! is_user_logged_in() ) {
+        if ( ! rw_swpm_is_logged_in() ) {
             return;
         }
         ?>
