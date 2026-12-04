@@ -1,0 +1,66 @@
+# macOS / herramientas locales
+.DS_Store
+.bash_history
+.playwright-mcp/
+.tmb/
+.well-known/
+
+# WordPress core
+/index.php
+/license.txt
+/readme.html
+/wp-activate.php
+/wp-admin/
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-cron.php
+/wp-includes/
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+/wp-cli.phar
+
+# Configuración y credenciales
+/wp-config*.php
+/wp-config.php.bk
+/wp-config.php.old
+.htaccess
+.htaccess-*
+.htaccess.*
+
+# WordPress contenido (solo se versionan los mu-plugins propios)
+/wp-content/debug.log
+/wp-content/plugins/
+/wp-content/themes/
+/wp-content/uploads/
+
+# Sitios de desarrollo
+/MINTdev2/
+/MINTdev3/
+
+# Logs, exports y datos sensibles
+*.log
+loginizer-failed_login*.csv
+search.txt
+forensic_resultado.txt
+scan_resultado.txt
+scripts/web-logs/
+
+# Scripts de seguridad / forense locales
+forensic_scan.sh
+scan_malware.sh
+scripts/wp-audit-cli.sh
+scripts/wp-audit.php
+scripts/wp-integrity-monitor.sh
+PROTOCOLO_SEGURIDAD_WORDPRESS.md
+
+# Documentos y estáticos del sitio
+*.pdf
+google*.html
+robots.txt*
+sitemap-*.xml
