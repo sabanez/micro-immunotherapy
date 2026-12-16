@@ -511,7 +511,6 @@ function rw_onb_resolve_field_map() {
     $fields_table  = $wpdb->prefix . 'swpm_form_builder_fields';
     $members_table = $wpdb->prefix . 'swpm_members_tbl';
     if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $fields_table ) ) !== $fields_table ) {
-        error_log( 'RW onboarding: no existe ' . $fields_table . ' (¿Form Builder de SWPM inactivo?).' );
         return array();
     }
     $cols        = rw_onb_table_columns( $fields_table );
@@ -573,7 +572,6 @@ function rw_onb_create_swpm_field( $table, array $cols, array $f ) {
     $data = array_intersect_key( $data, array_flip( $cols ) );
 
     if ( false === $wpdb->insert( $table, $data ) ) {
-        error_log( 'RW onboarding: no se pudo crear el campo SWPM "' . $f['name'] . '": ' . $wpdb->last_error );
         return 0;
     }
     return (int) $wpdb->insert_id;
